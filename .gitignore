@@ -9,6 +9,9 @@ dist/
 .env.local
 .env.*.local
 
+#pdf
+Catálago de desayunos.pdf
+
 # Logs
 *.log
 
