@@ -4,3 +4,4 @@
 | --- | --- | --- |
 | 2026-11-27 | Estructura inicial de carpetas y configuración base (`frontend` y `backend`) | ✅ Completado |
 | 2026-11-27 | Documentación inicial y guía de instalación (`README.md`) | ✅ Completado |
+| 2026-11-27 | Esquema Supabase (categories, products, store_settings, RLS, Storage) y catálogo público en frontend | ✅ Completado |
