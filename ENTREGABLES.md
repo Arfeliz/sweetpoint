@@ -9,3 +9,4 @@
 | 2026-11-27 | Corrección de permisos SQL (`GRANT`) en migración de Supabase y actualización de guía de API keys | ✅ Completado |
 | 2026-11-27 | Identidad visual oficial Sweet Point (estilo catálogo PDF) y productos reales en `seed.sql` | ✅ Completado |
 | 2026-11-27 | Panel administrativo en `/admin` con Supabase Auth, CRUD de productos, Storage y configuración de tienda | ✅ Completado |
+| 2026-11-27 | Footer editorial Sweet Point ("Hablemos de tu pedido", atajos rápidos y redes) | ✅ Completado |

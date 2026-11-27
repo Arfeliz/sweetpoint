@@ -3,12 +3,12 @@ import {
   BankAccounts,
   CartBar,
   CategoryTabs,
+  Footer,
   Hero,
   HowToOrder,
   ProductCard,
   ProductCardSkeleton,
   ProductDetailModal,
-  SweetPointLogo,
 } from './components/index.ts';
 import { AdminDashboard, AdminLogin, ProtectedRoute } from './components/admin/index.ts';
 import { useAdminAuth, useCart, useCatalog, useRoute } from './hooks/index.ts';
@@ -110,10 +110,10 @@ function PublicCatalog() {
         <HowToOrder minAdvanceDays={data?.settings?.minAdvanceDays ?? 3} />
         <BankAccounts accounts={data?.settings?.bankAccounts ?? []} />
 
-        <footer className="footer">
-          <SweetPointLogo size="sm" />
-          <p>© {new Date().getFullYear()} Sweet Point · Santo Domingo, República Dominicana</p>
-        </footer>
+        <Footer
+          whatsappNumber={data?.settings?.whatsappNumber ?? null}
+          onSelectCategory={handleSelectCategory}
+        />
       </main>
 
       <CartBar totalItems={totalItems} subtotal={subtotal} />
