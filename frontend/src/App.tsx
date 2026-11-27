@@ -10,12 +10,13 @@ import {
   ProductDetailModal,
   SweetPointLogo,
 } from './components/index.ts';
-import { useCart, useCatalog } from './hooks/index.ts';
+import { AdminDashboard, AdminLogin, ProtectedRoute } from './components/admin/index.ts';
+import { useAdminAuth, useCart, useCatalog, useRoute } from './hooks/index.ts';
 import type { Category, Product } from './types/index.ts';
 
 const SKELETON_COUNT = 4;
 
-export function App() {
+function PublicCatalog() {
   const { state, reload } = useCatalog();
   const { addItem, totalItems, subtotal } = useCart();
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
@@ -127,6 +128,40 @@ export function App() {
       )}
     </>
   );
+}
+
+interface AdminRouterProps {
+  pathname: string;
+  navigate: (path: string, options?: { replace?: boolean }) => void;
+}
+
+function AdminRouter({ pathname, navigate }: AdminRouterProps) {
+  const auth = useAdminAuth();
+
+  const goHome = useCallback(() => navigate('/'), [navigate]);
+  const goAdmin = useCallback(() => navigate('/admin', { replace: true }), [navigate]);
+  const goLogin = useCallback(() => navigate('/admin/login', { replace: true }), [navigate]);
+
+  if (pathname === '/admin/login') {
+    return <AdminLogin auth={auth} onSuccess={goAdmin} onGoHome={goHome} />;
+  }
+
+  return (
+    <ProtectedRoute auth={auth} onRedirectToLogin={goLogin}>
+      <AdminDashboard auth={auth} onGoHome={goHome} onLoggedOut={goLogin} />
+    </ProtectedRoute>
+  );
+}
+
+export function App() {
+  const { pathname, navigate } = useRoute();
+  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
+
+  if (isAdminRoute) {
+    return <AdminRouter pathname={pathname} navigate={navigate} />;
+  }
+
+  return <PublicCatalog />;
 }
 
 export default App;
