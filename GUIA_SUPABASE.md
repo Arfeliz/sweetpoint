@@ -20,11 +20,11 @@ Puedes usar **Supabase en la nube (gratis, sin instalar Docker)** o **Supabase l
 
 ### 2. Obtener las credenciales del proyecto
 
-1. En el menú izquierdo, ve a **Project Settings → API** (o **Connect / API Keys**).
+1. En el menú izquierdo, ve a **Project Settings → API Keys** (y **Data API** para el Project URL).
 2. Copia y ten a mano estos 3 valores:
-   - **Project URL** (`https://<tu-proyecto>.supabase.co`)
-   - **`anon` / `public` key** (clave pública para el cliente)
-   - **`service_role` key** (clave secreta **solo** para el backend)
+   - **Project URL** (`https://<tu-proyecto>.supabase.co`, en **Project Settings → Data API**).
+   - **Publishable key** (`sb_publishable_...`, o `anon` en la pestaña *Legacy anon, service_role API keys*).
+   - **Secret key** (`sb_secret_...`, en la sección *Secret keys* —puedes crear una si no aparece— o `service_role` en la pestaña *Legacy anon, service_role API keys*). Esta clave es **solo** para el backend.
 
 > ⚠️ **Seguridad:** Nunca pegues la `service_role` key en `frontend/.env` ni la subas a GitHub.
 
@@ -34,6 +34,7 @@ Puedes usar **Supabase en la nube (gratis, sin instalar Docker)** o **Supabase l
 2. Haz clic en **New query**.
 3. Copia y pega el contenido de [backend/supabase/migrations/00000000000000_init.sql](./backend/supabase/migrations/00000000000000_init.sql) y pulsa **Run**.
 4. Crea una nueva consulta, copia y pega el contenido completo de [backend/supabase/migrations/20261127000100_catalog_schema.sql](./backend/supabase/migrations/20261127000100_catalog_schema.sql) y pulsa **Run**.
+5. Ejecuta también [backend/supabase/migrations/20261127000200_catalog_grants.sql](./backend/supabase/migrations/20261127000200_catalog_grants.sql) para otorgar los permisos `GRANT` necesarios a los roles `anon` y `authenticated` (sin esto, PostgreSQL devuelve `permission denied for table categories` aunque RLS esté configurado).
 
 Esto creará automáticamente:
 - Tablas `public.categories`, `public.products` y `public.store_settings`.
