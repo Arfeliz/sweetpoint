@@ -1,0 +1,5 @@
+# Registro de Entregables — Sweet Point
+
+| Fecha | Entregable | Estado |
+| --- | --- | --- |
+| 2026-11-27 | Estructura inicial de carpetas y configuración base (`frontend` y `backend`) | ✅ Completado |

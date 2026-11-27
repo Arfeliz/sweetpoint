@@ -1,0 +1,57 @@
+:root {
+  --sp-bg: #fffdfb;
+  --sp-surface: #ffffff;
+  --sp-text: #2a1f1d;
+  --sp-text-muted: #6d5c58;
+  --sp-border: #eee2dc;
+  --sp-font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    sans-serif;
+  --sp-max-width: 72rem;
+  --sp-space-md: 1rem;
+  --sp-space-lg: 1.5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--sp-font-sans);
+  line-height: 1.5;
+  color: var(--sp-text);
+  background-color: var(--sp-bg);
+}
+
+.app-shell {
+  width: 100%;
+  max-width: var(--sp-max-width);
+  margin: 0 auto;
+  padding: var(--sp-space-lg) var(--sp-space-md);
+}
+
+.app-header {
+  padding: var(--sp-space-md);
+  background-color: var(--sp-surface);
+  border: 1px solid var(--sp-border);
+  border-radius: 0.75rem;
+}
+
+.app-header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.app-header p {
+  margin: 0;
+  color: var(--sp-text-muted);
+  font-size: 0.95rem;
+}

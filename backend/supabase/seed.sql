@@ -1,0 +1,1 @@
+-- Local development seed placeholder (no catalog data yet).
