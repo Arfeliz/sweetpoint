@@ -7,3 +7,4 @@
 | 2026-11-27 | Esquema Supabase (categories, products, store_settings, RLS, Storage) y catálogo público en frontend | ✅ Completado |
 | 2026-11-27 | Guía paso a paso de configuración de Supabase (`GUIA_SUPABASE.md`) | ✅ Completado |
 | 2026-11-27 | Corrección de permisos SQL (`GRANT`) en migración de Supabase y actualización de guía de API keys | ✅ Completado |
+| 2026-11-27 | Identidad visual oficial Sweet Point (estilo catálogo PDF) y productos reales en `seed.sql` | ✅ Completado |

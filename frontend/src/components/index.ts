@@ -8,3 +8,4 @@ export { ProductCard } from './ProductCard.tsx';
 export { ProductCardSkeleton } from './ProductCardSkeleton.tsx';
 export { ProductDetailModal } from './ProductDetailModal.tsx';
 export { ProductImage } from './ProductImage.tsx';
+export { SweetPointLogo } from './SweetPointLogo.tsx';

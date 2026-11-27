@@ -8,6 +8,7 @@ import {
   ProductCard,
   ProductCardSkeleton,
   ProductDetailModal,
+  SweetPointLogo,
 } from './components/index.ts';
 import { useCart, useCatalog } from './hooks/index.ts';
 import type { Category, Product } from './types/index.ts';
@@ -30,11 +31,17 @@ export function App() {
     return map;
   }, [categories]);
 
+  const activeCategory = useMemo(
+    () => (activeSlug === null ? null : (categories.find((c) => c.slug === activeSlug) ?? null)),
+    [activeSlug, categories],
+  );
+
   const visibleProducts = useMemo(() => {
     if (activeSlug === null) return products;
-    const category = categories.find((c) => c.slug === activeSlug);
-    return category === undefined ? [] : products.filter((p) => p.categoryId === category.id);
-  }, [activeSlug, categories, products]);
+    return activeCategory === null
+      ? []
+      : products.filter((p) => p.categoryId === activeCategory.id);
+  }, [activeSlug, activeCategory, products]);
 
   const handleSelectCategory = useCallback((slug: string | null) => {
     setActiveSlug(slug);
@@ -59,11 +66,16 @@ export function App() {
         />
 
         <section className="section" id="catalogo" aria-labelledby="catalog-title">
-          <h2 id="catalog-title" className="section__title">
-            Nuestro catálogo
+          <h2 id="catalog-title" className="section__title section__title--center">
+            {activeCategory !== null ? activeCategory.name : 'Nuestro Catálogo'}
           </h2>
+
           {categories.length > 0 && (
             <CategoryTabs categories={categories} activeSlug={activeSlug} onChange={handleSelectCategory} />
+          )}
+
+          {activeCategory?.defaultInclusions != null && (
+            <p className="category-banner">{activeCategory.defaultInclusions}</p>
           )}
 
           {state.status === 'error' && (
@@ -98,7 +110,8 @@ export function App() {
         <BankAccounts accounts={data?.settings?.bankAccounts ?? []} />
 
         <footer className="footer">
-          <p>© {new Date().getFullYear()} Sweet Point · Santo Domingo, RD</p>
+          <SweetPointLogo size="sm" />
+          <p>© {new Date().getFullYear()} Sweet Point · Santo Domingo, República Dominicana</p>
         </footer>
       </main>
 
