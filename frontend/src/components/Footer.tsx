@@ -1,3 +1,4 @@
+import { buildWhatsAppUrl } from '../utils/whatsapp.ts';
 import { SweetPointLogo } from './SweetPointLogo.tsx';
 
 interface FooterProps {
@@ -42,13 +43,6 @@ const QUICK_LINKS: QuickLink[] = [
     whatsappText: '¡Hola Sweet Point! Quisiera información sobre camuflaje y porciones.',
   },
 ];
-
-function buildWhatsAppUrl(rawNumber: string | null, message: string): string | null {
-  if (rawNumber === null) return null;
-  const digits = rawNumber.replace(/[^\d]/g, '');
-  if (digits.length < 7) return null;
-  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
-}
 
 export function Footer({ whatsappNumber, onSelectCategory }: FooterProps) {
   const generalWhatsAppUrl = buildWhatsAppUrl(

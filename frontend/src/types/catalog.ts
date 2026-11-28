@@ -36,6 +36,10 @@ export interface StoreSettings {
   minAdvanceDays: number;
   bankAccounts: BankAccount[];
   deliveryZoneNote: string | null;
+  /** Foto de perfil circular de la primera vista (editable desde /admin). */
+  profileImageUrl: string | null;
+  /** Lema corto bajo el nombre de la tienda. */
+  tagline: string | null;
 }
 
 export type CatalogSource = 'supabase' | 'demo';

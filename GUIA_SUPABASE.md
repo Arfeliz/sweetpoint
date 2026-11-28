@@ -35,6 +35,7 @@ Puedes usar **Supabase en la nube (gratis, sin instalar Docker)** o **Supabase l
 3. Copia y pega el contenido de [backend/supabase/migrations/00000000000000_init.sql](./backend/supabase/migrations/00000000000000_init.sql) y pulsa **Run**.
 4. Crea una nueva consulta, copia y pega el contenido completo de [backend/supabase/migrations/20261127000100_catalog_schema.sql](./backend/supabase/migrations/20261127000100_catalog_schema.sql) y pulsa **Run**.
 5. Ejecuta también [backend/supabase/migrations/20261127000200_catalog_grants.sql](./backend/supabase/migrations/20261127000200_catalog_grants.sql) para otorgar los permisos `GRANT` necesarios a los roles `anon` y `authenticated` (sin esto, PostgreSQL devuelve `permission denied for table categories` aunque RLS esté configurado).
+6. Ejecuta [backend/supabase/migrations/20261127000300_store_branding.sql](./backend/supabase/migrations/20261127000300_store_branding.sql) para habilitar la **foto de perfil** y el **lema** editables desde el panel admin (ver [GUIA_PANEL_ADMIN.md](./GUIA_PANEL_ADMIN.md)).
 
 Esto creará automáticamente:
 - Tablas `public.categories`, `public.products` y `public.store_settings`.

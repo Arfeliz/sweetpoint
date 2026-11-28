@@ -131,9 +131,12 @@ export function AdminDashboard({ auth, onGoHome, onLoggedOut }: AdminDashboardPr
     }
   };
 
-  const handleSaveSettings = async (nextSettings: StoreSettings) => {
+  const handleSaveSettings = async (
+    nextSettings: StoreSettings,
+    previousProfileImageUrl: string | null,
+  ) => {
     try {
-      const saved = await saveStoreSettings(nextSettings);
+      const saved = await saveStoreSettings(nextSettings, previousProfileImageUrl);
       setSettings(saved);
       showToast('success', 'Configuración de la tienda guardada correctamente.');
     } catch (error: unknown) {
@@ -302,7 +305,11 @@ export function AdminDashboard({ auth, onGoHome, onLoggedOut }: AdminDashboardPr
           )}
         </section>
       ) : (
-        <StoreSettingsForm initialSettings={settings} onSave={handleSaveSettings} />
+        <StoreSettingsForm
+          initialSettings={settings}
+          onSave={handleSaveSettings}
+          onError={(message) => showToast('error', message)}
+        />
       )}
 
       {isFormOpen && (

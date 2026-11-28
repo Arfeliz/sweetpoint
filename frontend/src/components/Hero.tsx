@@ -1,45 +1,120 @@
-import type { Category } from '../types/index.ts';
-import { SweetPointLogo } from './SweetPointLogo.tsx';
+import { useState } from 'react';
+import type { Category, StoreSettings } from '../types/index.ts';
+import { buildWhatsAppUrl } from '../utils/whatsapp.ts';
 
 interface HeroProps {
   categories: Category[];
-  deliveryNote: string | null;
+  settings: StoreSettings | null;
+  loading: boolean;
   onSelectCategory: (slug: string) => void;
 }
 
-export function Hero({ categories, deliveryNote, onSelectCategory }: HeroProps) {
-  return (
-    <header className="hero" aria-labelledby="hero-title">
-      <div className="hero__inner">
-        <SweetPointLogo size="lg" />
-        <p className="hero__eyebrow">Desayunos, bandejas y cajitas artesanales</p>
-        <h1 id="hero-title" className="hero__title">
-          Catálogo de Bandejas
-        </h1>
-        <p className="hero__subtitle">
-          Detalles dulces y desayunos hechos con amor para sorprender en cada ocasión especial en Santo Domingo.
-        </p>
+const CATEGORY_ICONS: Record<string, string> = {
+  bandejas: '🎁',
+  cajitas: '📦',
+  extras: '🌹',
+};
 
-        <div className="hero__actions">
+const DEFAULT_TAGLINE = 'Desayunos, bandejas y cajitas hechas con amor en Santo Domingo';
+
+function ProfilePhoto({ src }: { src: string | null }) {
+  const [failed, setFailed] = useState(false);
+
+  if (src === null || failed) {
+    return (
+      <div className="link-hub__avatar link-hub__avatar--fallback" aria-hidden="true">
+        <span>SP</span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      className="link-hub__avatar"
+      src={src}
+      alt="Foto de Sweet Point"
+      width={112}
+      height={112}
+      decoding="async"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+export function Hero({ categories, settings, loading, onSelectCategory }: HeroProps) {
+  const whatsappUrl = buildWhatsAppUrl(
+    settings?.whatsappNumber,
+    '¡Hola Sweet Point! Quisiera información para hacer un pedido.',
+  );
+
+  return (
+    <header className="link-hub" aria-labelledby="hero-title">
+      <div className="link-hub__card">
+        <ProfilePhoto key={settings?.profileImageUrl ?? 'none'} src={settings?.profileImageUrl ?? null} />
+
+        <h1 id="hero-title" className="link-hub__name">
+          Sweet <span>Point</span>
+        </h1>
+        <p className="link-hub__tagline">{settings?.tagline ?? DEFAULT_TAGLINE}</p>
+
+        <nav className="link-hub__links" aria-label="Atajos del catálogo">
+          {loading &&
+            Array.from({ length: 3 }, (_, index) => (
+              <span key={index} className="link-hub__btn link-hub__btn--skeleton" aria-hidden="true" />
+            ))}
+
           {categories.map((category) => (
             <button
               key={category.id}
               type="button"
-              className="btn btn--soft"
+              className="link-hub__btn"
               onClick={() => onSelectCategory(category.slug)}
             >
-              {category.name}
+              <span className="link-hub__icon" aria-hidden="true">
+                {CATEGORY_ICONS[category.slug] ?? '🧁'}
+              </span>
+              <span className="link-hub__label">
+                {category.name}
+                <small>{category.includesDelivery ? 'Incluye delivery' : 'Ver opciones'}</small>
+              </span>
+              <span className="link-hub__arrow" aria-hidden="true">
+                →
+              </span>
             </button>
           ))}
-        </div>
 
-        {deliveryNote !== null && (
-          <div className="hero__banner">
-            <strong>Todas nuestras bandejas incluyen:</strong>
-            <span>
-              Caja de acetato, lazo, globo metálico, tarjeta dedicatoria · {deliveryNote}
-            </span>
-          </div>
+          {!loading && (
+            <a href="#como-ordenar" className="link-hub__btn link-hub__btn--light">
+              <span className="link-hub__icon" aria-hidden="true">
+                📝
+              </span>
+              <span className="link-hub__label">¿Cómo ordenar?</span>
+              <span className="link-hub__arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          )}
+
+          {whatsappUrl !== null && (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-hub__btn link-hub__btn--pink"
+            >
+              <span className="link-hub__icon" aria-hidden="true">
+                💬
+              </span>
+              <span className="link-hub__label">Escríbenos por WhatsApp</span>
+              <span className="link-hub__arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          )}
+        </nav>
+
+        {settings?.deliveryZoneNote != null && (
+          <p className="link-hub__note">🚚 Bandejas con {settings.deliveryZoneNote}</p>
         )}
       </div>
     </header>

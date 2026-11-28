@@ -87,6 +87,8 @@ function mapSettings(row: StoreSettingsRow): StoreSettings {
     minAdvanceDays: row.min_advance_days,
     bankAccounts: parseBankAccounts(row.bank_accounts),
     deliveryZoneNote: row.delivery_zone_note,
+    profileImageUrl: row.profile_image_url ?? null,
+    tagline: row.tagline ?? null,
   };
 }
 
@@ -203,11 +205,13 @@ export function extractStoragePath(imageUrl: string | null): string | null {
   return cleanPath.length > 0 ? decodeURIComponent(cleanPath) : null;
 }
 
-export async function uploadProductImage(file: File): Promise<string> {
+export type ImageFolder = 'products' | 'branding';
+
+export async function uploadProductImage(file: File, folder: ImageFolder = 'products'): Promise<string> {
   const client = requireClient();
   const extension = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
   const fileName = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
-  const path = `products/${fileName}`;
+  const path = `${folder}/${fileName}`;
 
   const { error } = await client.storage.from(PRODUCT_IMAGES_BUCKET).upload(path, file, {
     cacheControl: '3600',
@@ -314,7 +318,10 @@ export async function deleteProduct(product: Product): Promise<void> {
   }
 }
 
-export async function saveStoreSettings(settings: StoreSettings): Promise<StoreSettings> {
+export async function saveStoreSettings(
+  settings: StoreSettings,
+  previousProfileImageUrl: string | null = null,
+): Promise<StoreSettings> {
   const client = requireClient();
   const { data, error } = await client
     .from('store_settings')
@@ -325,6 +332,8 @@ export async function saveStoreSettings(settings: StoreSettings): Promise<StoreS
         min_advance_days: settings.minAdvanceDays,
         bank_accounts: bankAccountsToJson(settings.bankAccounts),
         delivery_zone_note: settings.deliveryZoneNote,
+        profile_image_url: settings.profileImageUrl,
+        tagline: settings.tagline,
       },
       { onConflict: 'id' },
     )
@@ -334,5 +343,11 @@ export async function saveStoreSettings(settings: StoreSettings): Promise<StoreS
   if (error !== null || data === null) {
     throw new Error(`No se pudo guardar la configuración: ${error?.message ?? 'Sin respuesta'}`);
   }
+
+  // Limpia la foto anterior en Storage si fue reemplazada o quitada.
+  if (previousProfileImageUrl !== null && previousProfileImageUrl !== settings.profileImageUrl) {
+    await removeStorageImage(previousProfileImageUrl);
+  }
+
   return mapSettings(data);
 }

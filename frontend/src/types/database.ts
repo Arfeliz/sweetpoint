@@ -39,6 +39,8 @@ export type StoreSettingsRow = {
   min_advance_days: number;
   bank_accounts: Json;
   delivery_zone_note: string | null;
+  profile_image_url: string | null;
+  tagline: string | null;
   updated_at: string;
 };
 
@@ -113,6 +115,8 @@ export type Database = {
           min_advance_days?: number;
           bank_accounts?: Json;
           delivery_zone_note?: string | null;
+          profile_image_url?: string | null;
+          tagline?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -121,6 +125,8 @@ export type Database = {
           min_advance_days?: number;
           bank_accounts?: Json;
           delivery_zone_note?: string | null;
+          profile_image_url?: string | null;
+          tagline?: string | null;
           updated_at?: string;
         };
         Relationships: [];

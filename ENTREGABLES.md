@@ -10,3 +10,4 @@
 | 2026-11-27 | Identidad visual oficial Sweet Point (estilo catálogo PDF) y productos reales en `seed.sql` | ✅ Completado |
 | 2026-11-27 | Panel administrativo en `/admin` con Supabase Auth, CRUD de productos, Storage y configuración de tienda | ✅ Completado |
 | 2026-11-27 | Footer editorial Sweet Point ("Hablemos de tu pedido", atajos rápidos y redes) | ✅ Completado |
+| 2026-11-27 | Primera vista estilo "link in bio" con atajos por categoría, foto de perfil editable desde `/admin` y `GUIA_PANEL_ADMIN.md` | ✅ Completado |

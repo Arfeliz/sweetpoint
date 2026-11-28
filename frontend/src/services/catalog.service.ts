@@ -85,6 +85,8 @@ function mapSettings(row: StoreSettingsRow): StoreSettings {
     minAdvanceDays: row.min_advance_days,
     bankAccounts: parseBankAccounts(row.bank_accounts),
     deliveryZoneNote: row.delivery_zone_note,
+    profileImageUrl: row.profile_image_url ?? null,
+    tagline: row.tagline ?? null,
   };
 }
 

@@ -171,5 +171,7 @@ export const demoCatalog: CatalogData = {
       { bank: 'Banreservas', accountType: 'Cuenta de Ahorros', accountNumber: '0000000000', holder: 'Sweet Point' },
     ],
     deliveryZoneNote: 'delivery en zonas cercanas al Millón en Santo Domingo',
+    profileImageUrl: null,
+    tagline: 'Desayunos, bandejas y cajitas hechas con amor en Santo Domingo',
   },
 };

@@ -1,10 +1,14 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { uploadProductImage } from '../../services/admin.service.ts';
 import type { BankAccount, StoreSettings } from '../../types/index.ts';
 
 interface StoreSettingsFormProps {
   initialSettings: StoreSettings | null;
-  onSave: (settings: StoreSettings) => Promise<void>;
+  onSave: (settings: StoreSettings, previousProfileImageUrl: string | null) => Promise<void>;
+  onError: (message: string) => void;
 }
+
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 const EMPTY_ACCOUNT: BankAccount = {
   bank: '',
@@ -13,7 +17,18 @@ const EMPTY_ACCOUNT: BankAccount = {
   holder: '',
 };
 
-export function StoreSettingsForm({ initialSettings, onSave }: StoreSettingsFormProps) {
+export function StoreSettingsForm({ initialSettings, onSave, onError }: StoreSettingsFormProps) {
+  const [savedProfileUrl, setSavedProfileUrl] = useState<string | null>(
+    initialSettings?.profileImageUrl ?? null,
+  );
+  const [profileImageUrl, setProfileImageUrl] = useState<string | null>(
+    initialSettings?.profileImageUrl ?? null,
+  );
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(
+    initialSettings?.profileImageUrl ?? null,
+  );
+  const [tagline, setTagline] = useState(initialSettings?.tagline ?? '');
   const [whatsappNumber, setWhatsappNumber] = useState(initialSettings?.whatsappNumber ?? '');
   const [minAdvanceDays, setMinAdvanceDays] = useState(
     String(initialSettings?.minAdvanceDays ?? 3),
@@ -27,6 +42,36 @@ export function StoreSettingsForm({ initialSettings, onSave }: StoreSettingsForm
       : [{ ...EMPTY_ACCOUNT }],
   );
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (photoPreview !== null && photoPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(photoPreview);
+      }
+    };
+  }, [photoPreview]);
+
+  const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    event.target.value = '';
+    if (file === null) return;
+    if (!file.type.startsWith('image/')) {
+      onError('El archivo seleccionado no es una imagen.');
+      return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      onError('La foto supera el límite de 5 MB.');
+      return;
+    }
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
+  };
+
+  const handleRemovePhoto = () => {
+    setPhotoFile(null);
+    setPhotoPreview(null);
+    setProfileImageUrl(null);
+  };
 
   const handleAccountChange = (index: number, field: keyof BankAccount, value: string) => {
     setBankAccounts((current) =>
@@ -48,12 +93,31 @@ export function StoreSettingsForm({ initialSettings, onSave }: StoreSettingsForm
 
     setSaving(true);
     try {
-      await onSave({
-        whatsappNumber: whatsappNumber.replace(/[^\d]/g, ''),
-        minAdvanceDays: parsedDays,
-        deliveryZoneNote: deliveryZoneNote.trim().length > 0 ? deliveryZoneNote.trim() : null,
-        bankAccounts: cleanedAccounts,
-      });
+      let finalProfileUrl = profileImageUrl;
+      if (photoFile !== null) {
+        finalProfileUrl = await uploadProductImage(photoFile, 'branding');
+      }
+
+      await onSave(
+        {
+          whatsappNumber: whatsappNumber.replace(/[^\d]/g, ''),
+          minAdvanceDays: parsedDays,
+          deliveryZoneNote: deliveryZoneNote.trim().length > 0 ? deliveryZoneNote.trim() : null,
+          bankAccounts: cleanedAccounts,
+          profileImageUrl: finalProfileUrl,
+          tagline: tagline.trim().length > 0 ? tagline.trim() : null,
+        },
+        savedProfileUrl,
+      );
+
+      setSavedProfileUrl(finalProfileUrl);
+      setProfileImageUrl(finalProfileUrl);
+      setPhotoFile(null);
+      setPhotoPreview(finalProfileUrl);
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message.startsWith('Error al subir')) {
+        onError(error.message);
+      }
     } finally {
       setSaving(false);
     }
@@ -65,6 +129,60 @@ export function StoreSettingsForm({ initialSettings, onSave }: StoreSettingsForm
       <p className="admin-muted">
         Estos datos se muestran automáticamente en el catálogo público y en los pedidos por WhatsApp.
       </p>
+
+      <div className="field">
+        <span className="field__label">Foto de perfil (primera vista del catálogo)</span>
+        <div className="admin-profile-photo">
+          {photoPreview !== null ? (
+            <img className="admin-profile-photo__preview" src={photoPreview} alt="Vista previa de la foto de perfil" />
+          ) : (
+            <div className="admin-profile-photo__preview admin-profile-photo__preview--empty" aria-hidden="true">
+              SP
+            </div>
+          )}
+          <div className="admin-profile-photo__controls">
+            <div className="admin-profile-photo__buttons">
+              <label className="btn btn--soft btn--sm">
+                📷 {photoPreview !== null ? 'Cambiar foto' : 'Subir foto'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={handlePhotoChange}
+                  disabled={saving}
+                />
+              </label>
+              {photoPreview !== null && (
+                <button
+                  type="button"
+                  className="btn btn--danger-soft btn--sm"
+                  onClick={handleRemovePhoto}
+                  disabled={saving}
+                >
+                  Quitar foto
+                </button>
+              )}
+            </div>
+            <small className="admin-muted">
+              Imagen cuadrada recomendada (mín. 400×400 px, máx. 5 MB). Se aplica al pulsar{' '}
+              <strong>Guardar configuración</strong>.
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <label className="field">
+        <span className="field__label">Lema bajo el nombre</span>
+        <input
+          type="text"
+          className="field__input"
+          value={tagline}
+          onChange={(event) => setTagline(event.target.value)}
+          placeholder="Desayunos, bandejas y cajitas hechas con amor en Santo Domingo"
+          maxLength={120}
+          disabled={saving}
+        />
+      </label>
 
       <div className="admin-grid-2">
         <label className="field">

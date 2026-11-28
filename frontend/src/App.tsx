@@ -62,7 +62,8 @@ function PublicCatalog() {
 
         <Hero
           categories={categories}
-          deliveryNote={data?.settings?.deliveryZoneNote ?? null}
+          settings={data?.settings ?? null}
+          loading={state.status === 'loading'}
           onSelectCategory={handleSelectCategory}
         />
 
