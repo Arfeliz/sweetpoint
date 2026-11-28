@@ -11,6 +11,7 @@ interface AdminLoginProps {
 export function AdminLogin({ auth, onSuccess, onGoHome }: AdminLoginProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -77,10 +78,13 @@ export function AdminLogin({ auth, onSuccess, onGoHome }: AdminLoginProps) {
             />
           </label>
 
-          <label className="field">
-            <span className="field__label">Contraseña</span>
+          <div className="field">
+            <label className="field__label" htmlFor="admin-password">
+              Contraseña
+            </label>
             <input
-              type="password"
+              id="admin-password"
+              type={showPassword ? 'text' : 'password'}
               className="field__input"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -89,7 +93,17 @@ export function AdminLogin({ auth, onSuccess, onGoHome }: AdminLoginProps) {
               required
               disabled={!auth.configured || submitting}
             />
-          </label>
+            <label className="switch-row">
+              <input
+                type="checkbox"
+                checked={showPassword}
+                onChange={(event) => setShowPassword(event.target.checked)}
+                aria-controls="admin-password"
+                disabled={!auth.configured || submitting}
+              />
+              <span>Mostrar contraseña</span>
+            </label>
+          </div>
 
           <button
             type="submit"
