@@ -176,6 +176,21 @@ cd ../backend
 npx tsc --noEmit && npm run lint && npm run build
 ```
 
+## Publicación automática en GitHub Pages
+
+El workflow `.github/workflows/deploy-pages.yml` compila y publica el frontend al hacer
+push a `main`. También se puede ejecutar manualmente desde la pestaña **Actions**.
+
+1. En GitHub, abre **Settings → Pages** y selecciona **GitHub Actions** como fuente de publicación.
+2. En **Settings → Secrets and variables → Actions**, crea los secretos `VITE_SUPABASE_URL` y
+   `VITE_SUPABASE_ANON_KEY` con los datos del proyecto Supabase. Sin ellos, el catálogo se muestra
+   en modo demo y el inicio de sesión del panel `/admin` no estará disponible.
+3. Haz push a `main`. Tras completar el workflow, el sitio estará en
+   `https://arfeliz.github.io/sweetpoint/`.
+
+El deploy publica solo el frontend estático. La API Express del backend no se despliega en GitHub
+Pages; si se necesita exponerla, debe alojarse por separado.
+
 ## Estándares del Proyecto
 
 - TypeScript estricto (`"strict": true`) sin usos de `any`.

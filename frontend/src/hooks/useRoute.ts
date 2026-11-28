@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
+const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 function normalizePath(pathname: string): string {
   if (pathname.length > 1 && pathname.endsWith('/')) {
     return pathname.slice(0, -1);
@@ -7,12 +9,20 @@ function normalizePath(pathname: string): string {
   return pathname;
 }
 
+function getAppPath(pathname: string): string {
+  const normalized = normalizePath(pathname);
+  if (BASE_PATH && (normalized === BASE_PATH || normalized.startsWith(`${BASE_PATH}/`))) {
+    return normalizePath(normalized.slice(BASE_PATH.length) || '/');
+  }
+  return normalized;
+}
+
 export function useRoute() {
-  const [pathname, setPathname] = useState<string>(() => normalizePath(window.location.pathname));
+  const [pathname, setPathname] = useState<string>(() => getAppPath(window.location.pathname));
 
   useEffect(() => {
     const handlePopState = () => {
-      setPathname(normalizePath(window.location.pathname));
+      setPathname(getAppPath(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -20,11 +30,12 @@ export function useRoute() {
 
   const navigate = useCallback((nextPath: string, options?: { replace?: boolean }) => {
     const normalized = normalizePath(nextPath);
-    if (normalizePath(window.location.pathname) === normalized) return;
+    if (getAppPath(window.location.pathname) === normalized) return;
+    const urlPath = `${BASE_PATH}${normalized === '/' ? '' : normalized}` || '/';
     if (options?.replace === true) {
-      window.history.replaceState(null, '', normalized);
+      window.history.replaceState(null, '', urlPath);
     } else {
-      window.history.pushState(null, '', normalized);
+      window.history.pushState(null, '', urlPath);
     }
     setPathname(normalized);
   }, []);
