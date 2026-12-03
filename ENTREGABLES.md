@@ -14,3 +14,4 @@
 | 2026-11-28 | Publicación automática del frontend en GitHub Pages al hacer push a `main` | ✅ Completado |
 | 2026-11-28 | Control para mostrar u ocultar la contraseña en el login del panel admin | ✅ Completado |
 | 2026-12-03 | Enrutamiento con React Router, sección/categoría de Ofertas y CRUD + orden de categorías en `/admin` | ✅ Completado |
+| 2026-12-03 | Favicon con el logo oficial de Sweet Point en el navegador | ✅ Completado |
