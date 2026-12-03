@@ -101,7 +101,11 @@ export async function fetchCatalog(): Promise<CatalogData> {
   }
 
   const [categoriesRes, productsRes, settingsRes] = await Promise.all([
-    client.from('categories').select('*').order('display_order', { ascending: true }),
+    client
+      .from('categories')
+      .select('*')
+      .order('display_order', { ascending: true })
+      .order('name', { ascending: true }),
     client.from('products').select('*').eq('is_available', true).order('price', { ascending: true }),
     client.from('store_settings').select('*').eq('id', 1).maybeSingle(),
   ]);

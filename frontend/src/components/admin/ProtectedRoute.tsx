@@ -1,19 +1,13 @@
-import { useEffect, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
+import { Navigate } from 'react-router-dom';
 import type { AdminAuthState } from '../../hooks/index.ts';
 
 interface ProtectedRouteProps {
   auth: AdminAuthState;
-  onRedirectToLogin: () => void;
   children: ReactNode;
 }
 
-export function ProtectedRoute({ auth, onRedirectToLogin, children }: ProtectedRouteProps) {
-  useEffect(() => {
-    if (!auth.loading && auth.session === null) {
-      onRedirectToLogin();
-    }
-  }, [auth.loading, auth.session, onRedirectToLogin]);
-
+export function ProtectedRoute({ auth, children }: ProtectedRouteProps) {
   if (auth.loading) {
     return (
       <main className="admin-auth-shell">
@@ -25,7 +19,7 @@ export function ProtectedRoute({ auth, onRedirectToLogin, children }: ProtectedR
   }
 
   if (auth.session === null) {
-    return null;
+    return <Navigate to="/admin/login" replace />;
   }
 
   return <>{children}</>;

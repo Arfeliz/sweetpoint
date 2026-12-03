@@ -14,8 +14,9 @@ Esta guía explica cómo usar el panel privado de **Sweet Point** para gestionar
    - En producción: `https://<tu-dominio>/admin`
 2. Si no has iniciado sesión, te llevará automáticamente a `/admin/login`.
 3. Ingresa el **correo y contraseña** del usuario administrador creado en Supabase.
-4. Al entrar verás dos pestañas:
+4. Al entrar verás tres pestañas:
    - **📦 Productos**
+   - **🗂️ Categorías**
    - **⚙️ Configuración de Tienda**
 
 ### Si aparece el aviso amarillo de "rol admin"
@@ -77,7 +78,38 @@ WHERE email = 'tu-correo@ejemplo.com';
 
 ---
 
-## 3. Configuración de la tienda
+## 3. Gestionar y ordenar categorías
+
+En la pestaña **🗂️ Categorías** puedes controlar qué categorías aparecen en la primera vista (*link-hub*) y en las pestañas del catálogo, así como el **orden exacto** en que se muestran.
+
+> [!NOTE]
+> Los botones **«¿Cómo ordenar?»** y **«Escríbenos por WhatsApp»** siempre permanecen fijos al final de la primera vista; las categorías configuradas aquí aparecen justo encima en el orden elegido.
+
+### Cambiar el orden de presentación
+- Pulsa **↑** o **↓** en la fila de cualquier categoría para subirla o bajarla al instante.
+- También puedes pulsar **Editar** y escribir directamente el número en **Orden de presentación** (`1`, `2`, `3`, …).
+
+### Crear o editar una categoría
+1. Pulsa **+ Nueva categoría** (o **Editar** en una existente).
+2. Completa los campos:
+   - **Nombre \*:** texto visible en botones, pestañas y tarjetas (ej. `Bandejas`, `Ofertas`).
+   - **Orden de presentación \*:** posición numérica en la lista.
+   - **Slug (URL) \*:** identificador para la ruta pública (`/categoria/<slug>`, o `/ofertas` si el slug es `ofertas`). Se genera automáticamente al crear.
+   - **¿Incluye delivery?:** marca si los productos de esa categoría muestran el badge *"Incluye delivery"*.
+   - **Inclusiones por defecto / descripción:** texto informativo que aparece debajo del título de la categoría y en el detalle de sus productos.
+3. Pulsa **Guardar categoría**.
+
+### Categoría y sección de Ofertas (`ofertas`)
+- Cualquier producto asignado a la categoría con slug **`ofertas`** aparecerá automáticamente en la sección destacada **🔥 Ofertas Especiales** de la página principal (`/`) y en la ruta dedicada **`/ofertas`**.
+- Si no hay productos disponibles en `Ofertas`, la sección destacada se oculta sola en el inicio.
+
+### Eliminar una categoría
+- Pulsa **Eliminar** y confirma.
+- Por seguridad, no se puede eliminar una categoría mientras tenga productos asignados (el modal te avisará cuántos productos tiene; muévelos a otra categoría primero).
+
+---
+
+## 4. Configuración de la tienda
 
 En la pestaña **⚙️ Configuración de Tienda** puedes editar:
 
@@ -106,21 +138,21 @@ En la pestaña **⚙️ Configuración de Tienda** puedes editar:
 
 ---
 
-## 4. Ver los cambios en el catálogo
+## 5. Ver los cambios en el catálogo
 
 - Pulsa **Ver catálogo** (arriba a la derecha) o abre la dirección principal (`/`).
 - Recarga la página para ver los cambios publicados.
-- Los atajos de la primera vista (*Bandejas*, *Cajitas*, *Extras*) se generan automáticamente a partir de las categorías existentes.
+- Los atajos de la primera vista se generan automáticamente a partir de tus categorías y en el orden que configuraste, dejando fijos al final **¿Cómo ordenar?** y **Escríbenos por WhatsApp**.
 
 ---
 
-## 5. Cerrar sesión
+## 6. Cerrar sesión
 
 - Pulsa **Cerrar sesión** arriba a la derecha, sobre todo si usas una computadora compartida.
 
 ---
 
-## 6. Solución de problemas
+## 7. Solución de problemas
 
 | Problema | Causa probable | Solución |
 | --- | --- | --- |
@@ -129,6 +161,8 @@ En la pestaña **⚙️ Configuración de Tienda** puedes editar:
 | No deja guardar (error de permisos / RLS) | El usuario no tiene rol admin | Ejecuta el SQL de la sección 1 y vuelve a iniciar sesión |
 | "permission denied for table …" | Faltan permisos `GRANT` | Ejecuta `20261127000200_catalog_grants.sql` en SQL Editor |
 | Error al guardar la foto de perfil o el lema | Falta la migración de marca | Ejecuta `20261127000300_store_branding.sql` en SQL Editor |
+| No aparece la categoría "Ofertas" | Falta la migración de ofertas | Ejecuta `20261203000100_offers_category.sql` en SQL Editor (o créala en **🗂️ Categorías** con slug `ofertas`) |
+| No deja eliminar una categoría | Tiene productos asignados | Reasigna o elimina sus productos en **📦 Productos** primero |
 | "Error al subir la imagen" | Imagen > 5 MB, formato no válido o bucket inexistente | Usa JPG/PNG/WebP de menos de 5 MB y verifica el bucket `product-images` |
 | Un producto no aparece en el catálogo | Está marcado como **Oculto** | Activa el interruptor **Activo** |
 

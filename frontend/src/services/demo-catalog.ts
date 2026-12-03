@@ -35,6 +35,15 @@ export const demoCatalog: CatalogData = {
         'Agrega un ramo de rosas a cualquiera de tus bandejas o encárgalo solo, con su tarjeta dedicatoria.',
       displayOrder: 3,
     },
+    {
+      id: '11111111-1111-4111-8111-000000000004',
+      name: 'Ofertas',
+      slug: 'ofertas',
+      includesDelivery: false,
+      defaultInclusions:
+        'Promociones y descuentos por tiempo limitado. Sujeto a disponibilidad.',
+      displayOrder: 4,
+    },
   ],
   products: [
     {
@@ -158,6 +167,22 @@ export const demoCatalog: CatalogData = {
       itemsIncluded: ['24 rosas importadas', 'Envoltura decorativa con lazo', 'Tarjeta dedicatoria'],
       options: [],
       price: 4950,
+      imageUrl: null,
+      isAvailable: true,
+    },
+    {
+      id: '22222222-2222-4222-8222-000000000008',
+      categoryId: '11111111-1111-4111-8111-000000000004',
+      name: 'Combo Sweet Oferta',
+      description: 'Promoción especial por tiempo limitado ideal para sorprender sin gastar de más.',
+      itemsIncluded: [
+        'Mini bizcocho tradicional o beso de ángel',
+        'Jugo de naranja 100% natural',
+        'Tequeños con salsa',
+        'Tarjeta dedicatoria',
+      ],
+      options: [{ name: 'Bizcocho', choices: ['Tradicional', 'Beso de ángel'] }],
+      price: 2950,
       imageUrl: null,
       isAvailable: true,
     },

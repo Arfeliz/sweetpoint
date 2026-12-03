@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Category, StoreSettings } from '../types/index.ts';
 import { buildWhatsAppUrl } from '../utils/whatsapp.ts';
 
@@ -13,6 +13,7 @@ const CATEGORY_ICONS: Record<string, string> = {
   bandejas: '🎁',
   cajitas: '📦',
   extras: '🌹',
+  ofertas: '🏷️',
 };
 
 const DEFAULT_TAGLINE = 'Desayunos, bandejas y cajitas hechas con amor en Santo Domingo';
@@ -47,6 +48,14 @@ export function Hero({ categories, settings, loading, onSelectCategory }: HeroPr
     '¡Hola Sweet Point! Quisiera información para hacer un pedido.',
   );
 
+  const orderedCategories = useMemo(
+    () =>
+      [...categories].sort(
+        (a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name),
+      ),
+    [categories],
+  );
+
   return (
     <header className="link-hub" aria-labelledby="hero-title">
       <div className="link-hub__card">
@@ -63,25 +72,34 @@ export function Hero({ categories, settings, loading, onSelectCategory }: HeroPr
               <span key={index} className="link-hub__btn link-hub__btn--skeleton" aria-hidden="true" />
             ))}
 
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              className="link-hub__btn"
-              onClick={() => onSelectCategory(category.slug)}
-            >
-              <span className="link-hub__icon" aria-hidden="true">
-                {CATEGORY_ICONS[category.slug] ?? '🧁'}
-              </span>
-              <span className="link-hub__label">
-                {category.name}
-                <small>{category.includesDelivery ? 'Incluye delivery' : 'Ver opciones'}</small>
-              </span>
-              <span className="link-hub__arrow" aria-hidden="true">
-                →
-              </span>
-            </button>
-          ))}
+          {orderedCategories.map((category) => {
+            const isOffer = category.slug === 'ofertas';
+            const subtitle = isOffer
+              ? 'Promociones vigentes'
+              : category.includesDelivery
+                ? 'Incluye delivery'
+                : 'Ver opciones';
+
+            return (
+              <button
+                key={category.id}
+                type="button"
+                className={`link-hub__btn ${isOffer ? 'link-hub__btn--offer' : ''}`}
+                onClick={() => onSelectCategory(category.slug)}
+              >
+                <span className="link-hub__icon" aria-hidden="true">
+                  {CATEGORY_ICONS[category.slug] ?? '🧁'}
+                </span>
+                <span className="link-hub__label">
+                  {category.name}
+                  <small>{subtitle}</small>
+                </span>
+                <span className="link-hub__arrow" aria-hidden="true">
+                  →
+                </span>
+              </button>
+            );
+          })}
 
           {!loading && (
             <a href="#como-ordenar" className="link-hub__btn link-hub__btn--light">

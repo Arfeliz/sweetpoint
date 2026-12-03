@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import {
   BankAccounts,
   CartBar,
@@ -6,24 +7,38 @@ import {
   Footer,
   Hero,
   HowToOrder,
+  OffersSection,
   ProductCard,
   ProductCardSkeleton,
   ProductDetailModal,
 } from './components/index.ts';
 import { AdminDashboard, AdminLogin, ProtectedRoute } from './components/admin/index.ts';
-import { useAdminAuth, useCart, useCatalog, useRoute } from './hooks/index.ts';
+import { useAdminAuth, useCart, useCatalog } from './hooks/index.ts';
 import type { Category, Product } from './types/index.ts';
 
 const SKELETON_COUNT = 4;
 
-function PublicCatalog() {
+interface PublicCatalogProps {
+  forcedCategorySlug?: string;
+}
+
+function PublicCatalog({ forcedCategorySlug }: PublicCatalogProps) {
+  const { slug: routeSlug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
   const { state, reload } = useCatalog();
   const { addItem, totalItems, subtotal } = useCart();
-  const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
+  const activeSlug = forcedCategorySlug ?? routeSlug ?? null;
+
   const data = state.status === 'success' ? state.data : null;
-  const categories = useMemo(() => data?.categories ?? [], [data]);
+  const categories = useMemo(
+    () =>
+      [...(data?.categories ?? [])].sort(
+        (a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name),
+      ),
+    [data],
+  );
   const products = useMemo(() => data?.products ?? [], [data]);
 
   const categoriesById = useMemo(() => {
@@ -44,10 +59,40 @@ function PublicCatalog() {
       : products.filter((p) => p.categoryId === activeCategory.id);
   }, [activeSlug, activeCategory, products]);
 
-  const handleSelectCategory = useCallback((slug: string | null) => {
-    setActiveSlug(slug);
-    document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
+  const offerCategory = useMemo(
+    () => categories.find((c) => c.slug === 'ofertas'),
+    [categories],
+  );
+
+  const offerProducts = useMemo(
+    () =>
+      offerCategory === undefined
+        ? []
+        : products.filter((p) => p.categoryId === offerCategory.id),
+    [offerCategory, products],
+  );
+
+  useEffect(() => {
+    if (activeSlug !== null && state.status === 'success') {
+      document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [activeSlug, state.status]);
+
+  const handleSelectCategory = useCallback(
+    (slug: string | null) => {
+      if (slug === null) {
+        navigate('/');
+      } else if (slug === 'ofertas') {
+        navigate('/ofertas');
+      } else if (categories.some((c) => c.slug === slug)) {
+        navigate(`/categoria/${slug}`);
+      } else {
+        navigate('/');
+      }
+      document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    [categories, navigate],
+  );
 
   const closeModal = useCallback(() => setSelectedProduct(null), []);
 
@@ -66,6 +111,15 @@ function PublicCatalog() {
           loading={state.status === 'loading'}
           onSelectCategory={handleSelectCategory}
         />
+
+        {activeSlug === null && state.status === 'success' && (
+          <OffersSection
+            offerCategory={offerCategory}
+            offers={offerProducts}
+            onOpenProduct={setSelectedProduct}
+            onViewAllOffers={() => handleSelectCategory('ofertas')}
+          />
+        )}
 
         <section className="section" id="catalogo" aria-labelledby="catalog-title">
           <h2 id="catalog-title" className="section__title section__title--center">
@@ -131,38 +185,31 @@ function PublicCatalog() {
   );
 }
 
-interface AdminRouterProps {
-  pathname: string;
-  navigate: (path: string, options?: { replace?: boolean }) => void;
+function AdminLoginRoute() {
+  const auth = useAdminAuth();
+  return <AdminLogin auth={auth} />;
 }
 
-function AdminRouter({ pathname, navigate }: AdminRouterProps) {
+function AdminDashboardRoute() {
   const auth = useAdminAuth();
-
-  const goHome = useCallback(() => navigate('/'), [navigate]);
-  const goAdmin = useCallback(() => navigate('/admin', { replace: true }), [navigate]);
-  const goLogin = useCallback(() => navigate('/admin/login', { replace: true }), [navigate]);
-
-  if (pathname === '/admin/login') {
-    return <AdminLogin auth={auth} onSuccess={goAdmin} onGoHome={goHome} />;
-  }
-
   return (
-    <ProtectedRoute auth={auth} onRedirectToLogin={goLogin}>
-      <AdminDashboard auth={auth} onGoHome={goHome} onLoggedOut={goLogin} />
+    <ProtectedRoute auth={auth}>
+      <AdminDashboard auth={auth} />
     </ProtectedRoute>
   );
 }
 
 export function App() {
-  const { pathname, navigate } = useRoute();
-  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
-
-  if (isAdminRoute) {
-    return <AdminRouter pathname={pathname} navigate={navigate} />;
-  }
-
-  return <PublicCatalog />;
+  return (
+    <Routes>
+      <Route path="/" element={<PublicCatalog />} />
+      <Route path="/categoria/:slug" element={<PublicCatalog />} />
+      <Route path="/ofertas" element={<PublicCatalog forcedCategorySlug="ofertas" />} />
+      <Route path="/admin/login" element={<AdminLoginRoute />} />
+      <Route path="/admin/*" element={<AdminDashboardRoute />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }
 
 export default App;

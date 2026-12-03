@@ -5,6 +5,7 @@ export { DeliveryBadge } from './DeliveryBadge.tsx';
 export { Footer } from './Footer.tsx';
 export { Hero } from './Hero.tsx';
 export { HowToOrder } from './HowToOrder.tsx';
+export { OffersSection } from './OffersSection.tsx';
 export { ProductCard } from './ProductCard.tsx';
 export { ProductCardSkeleton } from './ProductCardSkeleton.tsx';
 export { ProductDetailModal } from './ProductDetailModal.tsx';

@@ -155,7 +155,11 @@ export interface AdminCatalogData {
 export async function fetchAdminCatalog(): Promise<AdminCatalogData> {
   const client = requireClient();
   const [categoriesRes, productsRes, settingsRes] = await Promise.all([
-    client.from('categories').select('*').order('display_order', { ascending: true }),
+    client
+      .from('categories')
+      .select('*')
+      .order('display_order', { ascending: true })
+      .order('name', { ascending: true }),
     client.from('products').select('*').order('created_at', { ascending: false }),
     client.from('store_settings').select('*').eq('id', 1).maybeSingle(),
   ]);
@@ -315,6 +319,115 @@ export async function deleteProduct(product: Product): Promise<void> {
   }
   if (product.imageUrl !== null) {
     await removeStorageImage(product.imageUrl);
+  }
+}
+
+export interface CategoryPayload {
+  name: string;
+  slug: string;
+  includesDelivery: boolean;
+  defaultInclusions: string | null;
+  displayOrder: number;
+}
+
+export function slugifyCategory(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export async function createCategory(payload: CategoryPayload): Promise<Category> {
+  const client = requireClient();
+  const { data, error } = await client
+    .from('categories')
+    .insert({
+      name: payload.name,
+      slug: payload.slug,
+      includes_delivery: payload.includesDelivery,
+      default_inclusions: payload.defaultInclusions,
+      display_order: payload.displayOrder,
+    })
+    .select('*')
+    .single();
+
+  if (error !== null || data === null) {
+    if (error?.code === '23505') {
+      throw new Error(`Ya existe una categoría con el slug "${payload.slug}".`);
+    }
+    throw new Error(`No se pudo crear la categoría: ${error?.message ?? 'Sin respuesta'}`);
+  }
+
+  return mapCategory(data);
+}
+
+export async function updateCategory(id: string, payload: CategoryPayload): Promise<Category> {
+  const client = requireClient();
+  const { data, error } = await client
+    .from('categories')
+    .update({
+      name: payload.name,
+      slug: payload.slug,
+      includes_delivery: payload.includesDelivery,
+      default_inclusions: payload.defaultInclusions,
+      display_order: payload.displayOrder,
+    })
+    .eq('id', id)
+    .select('*')
+    .single();
+
+  if (error !== null || data === null) {
+    if (error?.code === '23505') {
+      throw new Error(`Ya existe otra categoría con el slug "${payload.slug}".`);
+    }
+    throw new Error(`No se pudo actualizar la categoría: ${error?.message ?? 'Sin respuesta'}`);
+  }
+
+  return mapCategory(data);
+}
+
+export async function reorderCategories(orderedIds: string[]): Promise<Category[]> {
+  const client = requireClient();
+  const results = await Promise.all(
+    orderedIds.map((id, index) =>
+      client
+        .from('categories')
+        .update({ display_order: index + 1 })
+        .eq('id', id),
+    ),
+  );
+
+  const failed = results.find((res) => res.error !== null);
+  if (failed?.error != null) {
+    throw new Error(`No se pudo actualizar el orden: ${failed.error.message}`);
+  }
+
+  const { data, error } = await client
+    .from('categories')
+    .select('*')
+    .order('display_order', { ascending: true })
+    .order('name', { ascending: true });
+
+  if (error !== null) {
+    throw new Error(`No se pudo recargar el orden de categorías: ${error.message}`);
+  }
+
+  return (data ?? []).map(mapCategory);
+}
+
+export async function deleteCategory(id: string): Promise<void> {
+  const client = requireClient();
+  const { error } = await client.from('categories').delete().eq('id', id);
+  if (error !== null) {
+    if (error.code === '23503') {
+      throw new Error(
+        'No se puede eliminar esta categoría porque tiene productos asociados. Reasigna o elimina sus productos primero.',
+      );
+    }
+    throw new Error(`No se pudo eliminar la categoría: ${error.message}`);
   }
 }
 

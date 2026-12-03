@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { Category } from '../types/index.ts';
 
 interface CategoryTabsProps {
@@ -9,25 +10,37 @@ interface CategoryTabsProps {
 export function CategoryTabs({ categories, activeSlug, onChange }: CategoryTabsProps) {
   return (
     <nav className="category-tabs" aria-label="Categorías">
-      <button
-        type="button"
+      <Link
+        to="/"
         className={`chip ${activeSlug === null ? 'chip--active' : ''}`}
-        aria-pressed={activeSlug === null}
-        onClick={() => onChange(null)}
+        aria-current={activeSlug === null ? 'page' : undefined}
+        onClick={(event) => {
+          event.preventDefault();
+          onChange(null);
+        }}
       >
         Todos
-      </button>
-      {categories.map((category) => (
-        <button
-          key={category.id}
-          type="button"
-          className={`chip ${activeSlug === category.slug ? 'chip--active' : ''}`}
-          aria-pressed={activeSlug === category.slug}
-          onClick={() => onChange(category.slug)}
-        >
-          {category.name}
-        </button>
-      ))}
+      </Link>
+      {categories.map((category) => {
+        const isOffer = category.slug === 'ofertas';
+        const target = isOffer ? '/ofertas' : `/categoria/${category.slug}`;
+        const isActive = activeSlug === category.slug;
+
+        return (
+          <Link
+            key={category.id}
+            to={target}
+            className={`chip ${isOffer ? 'chip--offer' : ''} ${isActive ? 'chip--active' : ''}`}
+            aria-current={isActive ? 'page' : undefined}
+            onClick={(event) => {
+              event.preventDefault();
+              onChange(category.slug);
+            }}
+          >
+            {isOffer ? `🏷️ ${category.name}` : category.name}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

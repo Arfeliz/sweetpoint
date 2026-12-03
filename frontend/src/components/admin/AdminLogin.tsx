@@ -1,25 +1,23 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
+import { Navigate, useNavigate } from 'react-router-dom';
 import type { AdminAuthState } from '../../hooks/index.ts';
 import { SweetPointLogo } from '../SweetPointLogo.tsx';
 
 interface AdminLoginProps {
   auth: AdminAuthState;
-  onSuccess: () => void;
-  onGoHome: () => void;
 }
 
-export function AdminLogin({ auth, onSuccess, onGoHome }: AdminLoginProps) {
+export function AdminLogin({ auth }: AdminLoginProps) {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!auth.loading && auth.session !== null) {
-      onSuccess();
-    }
-  }, [auth.loading, auth.session, onSuccess]);
+  if (!auth.loading && auth.session !== null) {
+    return <Navigate to="/admin" replace />;
+  }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -27,7 +25,7 @@ export function AdminLogin({ auth, onSuccess, onGoHome }: AdminLoginProps) {
     setSubmitting(true);
     try {
       await auth.signIn(email.trim(), password);
-      onSuccess();
+      navigate('/admin', { replace: true });
     } catch (error: unknown) {
       setErrorMessage(
         error instanceof Error ? error.message : 'No se pudo iniciar sesión. Intenta de nuevo.',
@@ -115,7 +113,7 @@ export function AdminLogin({ auth, onSuccess, onGoHome }: AdminLoginProps) {
         </form>
 
         <div className="admin-login-card__footer">
-          <button type="button" className="btn btn--soft btn--block" onClick={onGoHome}>
+          <button type="button" className="btn btn--soft btn--block" onClick={() => navigate('/')}>
             ← Volver al catálogo público
           </button>
         </div>

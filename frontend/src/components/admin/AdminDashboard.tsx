@@ -1,31 +1,43 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useToast, type AdminAuthState } from '../../hooks/index.ts';
 import {
+  createCategory,
   createProduct,
+  deleteCategory,
   deleteProduct,
   fetchAdminCatalog,
+  reorderCategories,
   saveStoreSettings,
   toggleProductAvailability,
+  updateCategory,
   updateProduct,
+  type CategoryPayload,
   type ProductPayload,
 } from '../../services/admin.service.ts';
 import type { Category, Product, StoreSettings } from '../../types/index.ts';
 import { formatPrice } from '../../utils/format.ts';
 import { ProductImage } from '../ProductImage.tsx';
 import { SweetPointLogo } from '../SweetPointLogo.tsx';
+import { CategoriesManager } from './CategoriesManager.tsx';
 import { ProductFormModal } from './ProductFormModal.tsx';
 import { StoreSettingsForm } from './StoreSettingsForm.tsx';
 import { ToastContainer } from './ToastContainer.tsx';
 
 interface AdminDashboardProps {
   auth: AdminAuthState;
-  onGoHome: () => void;
-  onLoggedOut: () => void;
 }
 
-type AdminTab = 'products' | 'settings';
+type AdminTab = 'products' | 'categories' | 'settings';
 
-export function AdminDashboard({ auth, onGoHome, onLoggedOut }: AdminDashboardProps) {
+function sortCategories(list: Category[]): Category[] {
+  return [...list].sort(
+    (a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name),
+  );
+}
+
+export function AdminDashboard({ auth }: AdminDashboardProps) {
+  const navigate = useNavigate();
   const { toasts, showToast, dismissToast } = useToast();
   const [activeTab, setActiveTab] = useState<AdminTab>('products');
   const [loading, setLoading] = useState(true);
@@ -43,7 +55,7 @@ export function AdminDashboard({ auth, onGoHome, onLoggedOut }: AdminDashboardPr
     setLoading(true);
     try {
       const data = await fetchAdminCatalog();
-      setCategories(data.categories);
+      setCategories(sortCategories(data.categories));
       setProducts(data.products);
       setSettings(data.settings);
     } catch (error: unknown) {
@@ -131,6 +143,47 @@ export function AdminDashboard({ auth, onGoHome, onLoggedOut }: AdminDashboardPr
     }
   };
 
+  const handleSaveCategory = async (payload: CategoryPayload, existing: Category | null) => {
+    if (existing === null) {
+      const created = await createCategory(payload);
+      setCategories((current) => sortCategories([...current, created]));
+      showToast('success', `Categoría "${created.name}" creada correctamente.`);
+    } else {
+      const updated = await updateCategory(existing.id, payload);
+      setCategories((current) =>
+        sortCategories(current.map((cat) => (cat.id === updated.id ? updated : cat))),
+      );
+      showToast('success', `Categoría "${updated.name}" actualizada.`);
+    }
+  };
+
+  const handleDeleteCategory = async (category: Category) => {
+    try {
+      await deleteCategory(category.id);
+      setCategories((current) => current.filter((cat) => cat.id !== category.id));
+      showToast('success', `Categoría "${category.name}" eliminada.`);
+    } catch (error: unknown) {
+      showToast(
+        'error',
+        error instanceof Error ? error.message : 'No se pudo eliminar la categoría.',
+      );
+      throw error;
+    }
+  };
+
+  const handleReorderCategories = async (orderedIds: string[]) => {
+    try {
+      const updated = await reorderCategories(orderedIds);
+      setCategories(sortCategories(updated));
+      showToast('success', 'Orden de categorías actualizado.');
+    } catch (error: unknown) {
+      showToast(
+        'error',
+        error instanceof Error ? error.message : 'No se pudo reordenar las categorías.',
+      );
+    }
+  };
+
   const handleSaveSettings = async (
     nextSettings: StoreSettings,
     previousProfileImageUrl: string | null,
@@ -151,7 +204,7 @@ export function AdminDashboard({ auth, onGoHome, onLoggedOut }: AdminDashboardPr
   const handleLogout = async () => {
     try {
       await auth.signOut();
-      onLoggedOut();
+      navigate('/admin/login', { replace: true });
     } catch (error: unknown) {
       showToast('error', error instanceof Error ? error.message : 'Error al cerrar sesión.');
     }
@@ -166,7 +219,7 @@ export function AdminDashboard({ auth, onGoHome, onLoggedOut }: AdminDashboardPr
         </div>
 
         <div className="admin-topbar__actions">
-          <button type="button" className="btn btn--soft btn--sm" onClick={onGoHome}>
+          <button type="button" className="btn btn--soft btn--sm" onClick={() => navigate('/')}>
             Ver catálogo
           </button>
           <button
@@ -195,6 +248,13 @@ export function AdminDashboard({ auth, onGoHome, onLoggedOut }: AdminDashboardPr
           onClick={() => setActiveTab('products')}
         >
           📦 Productos ({products.length})
+        </button>
+        <button
+          type="button"
+          className={`chip ${activeTab === 'categories' ? 'chip--active' : ''}`}
+          onClick={() => setActiveTab('categories')}
+        >
+          🗂️ Categorías ({categories.length})
         </button>
         <button
           type="button"
@@ -304,6 +364,14 @@ export function AdminDashboard({ auth, onGoHome, onLoggedOut }: AdminDashboardPr
             </div>
           )}
         </section>
+      ) : activeTab === 'categories' ? (
+        <CategoriesManager
+          categories={categories}
+          products={products}
+          onSaveCategory={handleSaveCategory}
+          onDeleteCategory={handleDeleteCategory}
+          onReorderCategories={handleReorderCategories}
+        />
       ) : (
         <StoreSettingsForm
           initialSettings={settings}

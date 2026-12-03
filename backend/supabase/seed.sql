@@ -11,7 +11,9 @@ VALUES
   ('11111111-1111-4111-8111-000000000002', 'Cajitas', 'cajitas', false,
    'Estas cajitas incluyen lazo y tarjeta dedicatoria (no incluyen delivery).', 2),
   ('11111111-1111-4111-8111-000000000003', 'Extras', 'extras', false,
-   'Agrega un ramo de rosas a cualquiera de tus bandejas o encárgalo solo, con su tarjeta dedicatoria.', 3)
+   'Agrega un ramo de rosas a cualquiera de tus bandejas o encárgalo solo, con su tarjeta dedicatoria.', 3),
+  ('11111111-1111-4111-8111-000000000004', 'Ofertas', 'ofertas', false,
+   'Promociones y descuentos por tiempo limitado. Sujeto a disponibilidad.', 4)
 ON CONFLICT (id) DO UPDATE SET
   name = EXCLUDED.name,
   slug = EXCLUDED.slug,
@@ -106,7 +108,13 @@ VALUES
    'Agrega un ramo de rosas a cualquiera de tus bandejas o encárgalo solo, con su tarjeta dedicatoria.',
    ARRAY['24 rosas importadas', 'Envoltura decorativa con lazo', 'Tarjeta dedicatoria'],
    '[]'::jsonb,
-   4950, NULL, true)
+   4950, NULL, true),
+  ('22222222-2222-4222-8222-000000000008', '11111111-1111-4111-8111-000000000004',
+   'Combo Sweet Oferta',
+   'Promoción especial por tiempo limitado ideal para sorprender sin gastar de más.',
+   ARRAY['Mini bizcocho tradicional o beso de ángel', 'Jugo de naranja 100% natural', 'Tequeños con salsa', 'Tarjeta dedicatoria'],
+   '[{"name": "Bizcocho", "choices": ["Tradicional", "Beso de ángel"]}]'::jsonb,
+   2950, NULL, true)
 ON CONFLICT (id) DO UPDATE SET
   category_id = EXCLUDED.category_id,
   name = EXCLUDED.name,
